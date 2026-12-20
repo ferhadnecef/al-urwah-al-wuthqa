@@ -149,6 +149,7 @@ main{max-width:var(--measure,760px);margin:0 auto;padding:12px 14px 28px}
   background:var(--card);border:1px solid var(--line);border-radius:16px;
   padding:12px 14px;margin-bottom:14px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
+  transition:transform .2s ease, opacity .2s ease;touch-action:pan-y;
 }
 .resume-info{min-width:0;flex:1}
 .resume-lbl{font-size:12px;color:var(--mut);margin-bottom:2px}
@@ -351,6 +352,19 @@ html[data-theme="glass"] .gh-pill{
   background:var(--card);border:1px solid var(--line);border-radius:14px;
   padding:11px 13px;margin-bottom:8px;cursor:pointer;
 }
+.hist-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hist-clear{
+  padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;
+  color:var(--red);background:var(--surface);border:1px solid var(--line);cursor:pointer;
+}
+.hist-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hist-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.hist-btn{
+  width:34px;height:34px;border-radius:50%;font-size:14px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface);border:1px solid var(--line);color:var(--mut);cursor:pointer;
+}
+.hist-btn.pinned{background:var(--soft);border-color:var(--gold);color:var(--gold)}
 .item-title{font-size:15px;font-weight:600;color:var(--fg);margin-bottom:3px}
 .item-sub{font-size:12px;color:var(--mut)}
 
@@ -717,7 +731,9 @@ function renderPage(){
   // Save last & history
   set('last', {vol: curVol, idx: curIdx, p: pg.p});
   let hist = get('history', []);
-  hist = [{vol: curVol, p: pg.p, idx: curIdx, t: Date.now()}, ...hist.filter(x => !(x.vol===curVol && x.p===pg.p))].slice(0, 30);
+  const prevH = hist.find(x => x.vol===curVol && x.p===pg.p);
+  const pinned = prevH ? !!prevH.pin : false;
+  hist = [{vol: curVol, p: pg.p, idx: curIdx, pin: pinned, t: Date.now()}, ...hist.filter(x => !(x.vol===curVol && x.p===pg.p))].slice(0, 40);
   set('history', hist);
   updateStarIcon(curVol, pg.p);
 
@@ -807,6 +823,41 @@ $('btnResume').onclick = ()=>{
   const last = get('last', null);
   if(last) openReader(last.vol, last.idx || 0);
 };
+(()=>{
+  const rc = $('resumeCard');
+  let sx = 0, dx = 0, swiping = false;
+  rc.addEventListener('touchstart', e => {
+    if(e.target.closest('button')) return;
+    sx = e.touches[0].clientX; dx = 0; swiping = true;
+    rc.style.transition = 'none';
+  }, {passive:true});
+  rc.addEventListener('touchmove', e => {
+    if(!swiping) return;
+    dx = e.touches[0].clientX - sx;
+    if(Math.abs(dx) > 8){
+      rc.style.transform = `translateX(${dx}px)`;
+      rc.style.opacity = Math.max(0.2, 1 - Math.abs(dx)/200);
+    }
+  }, {passive:true});
+  rc.addEventListener('touchend', () => {
+    if(!swiping) return;
+    swiping = false;
+    rc.style.transition = 'transform .2s ease, opacity .2s ease';
+    if(Math.abs(dx) > 85){
+      rc.style.transform = `translateX(${dx > 0 ? 320 : -320}px)`;
+      rc.style.opacity = '0';
+      set('last', null);
+      setTimeout(() => {
+        rc.hidden = true;
+        rc.style.transform = '';
+        rc.style.opacity = '';
+      }, 200);
+    } else {
+      rc.style.transform = '';
+      rc.style.opacity = '';
+    }
+  });
+})();
 $('btnPrev').onclick = ()=>{ if(curIdx > 0){ curIdx--; renderPage(); window.scrollTo(0,0); } };
 $('btnNext').onclick = ()=>{
   const data = VOL_CACHE[curVol];
@@ -845,15 +896,52 @@ $('btnBookmarks').onclick = ()=>{
   });
 };
 
-$('btnHistory').onclick = ()=>{
-  const hist = get('history', []);
-  if(!hist.length) return openSheet('سجل القراءة', '<p style="color:var(--mut)">السجل فارغ.</p>');
-  const html = hist.map(h => `<div class="item" data-vol="${h.vol}" data-idx="${h.idx}"><div class="item-title">الجزء ${h.vol} · صفحة ${h.p}</div></div>`).join('');
-  openSheet('سجل القراءة', html);
+function renderHistorySheet(){
+  const raw = get('history', []);
+  if(!raw.length) return openSheet('سجل القراءة', '<p style="color:var(--mut)">السجل فارغ.</p>');
+  const sorted = [...raw].sort((a,b) => (b.pin?1:0) - (a.pin?1:0) || (b.t||0) - (a.t||0));
+  const hasUnpinned = sorted.some(h => !h.pin);
+  const bar = `<div class="hist-bar"><span style="font-size:12px;color:var(--mut)">${sorted.length} عنصر</span>${hasUnpinned ? '<button class="hist-clear" id="btnClearHist">مسح غير المثبتة</button>' : ''}</div>`;
+  const rows = sorted.map(h => `
+    <div class="item hist-row" data-vol="${h.vol}" data-p="${h.p}" data-idx="${h.idx}">
+      <div>
+        <div class="item-title">الجزء ${h.vol} · صفحة ${h.p}</div>
+        <div class="item-sub">${h.pin ? 'مثبت' : new Date(h.t||Date.now()).toLocaleDateString('ar')}</div>
+      </div>
+      <div class="hist-acts">
+        <button class="hist-btn ${h.pin?'pinned':''}" data-act="pin" title="تثبيت">📌</button>
+        <button class="hist-btn" data-act="del" title="حذف">✕</button>
+      </div>
+    </div>`).join('');
+  openSheet('سجل القراءة', bar + rows);
+  const clr = $('btnClearHist');
+  if(clr) clr.onclick = () => {
+    set('history', get('history', []).filter(h => h.pin));
+    toast('تم مسح السجل غير المثبت');
+    renderHistorySheet();
+  };
   $('sheetBody').querySelectorAll('.item').forEach(el=>{
-    el.onclick = ()=>{ closeOverlays(); openReader(Number(el.dataset.vol), Number(el.dataset.idx)); };
+    el.onclick = e => {
+      const btn = e.target.closest('button[data-act]');
+      const v = Number(el.dataset.vol), p = Number(el.dataset.p), idx = Number(el.dataset.idx);
+      if(btn){
+        e.stopPropagation();
+        let h = get('history', []);
+        if(btn.dataset.act === 'pin'){
+          h = h.map(x => (x.vol===v && x.p===p) ? {...x, pin: !x.pin} : x);
+        } else if(btn.dataset.act === 'del'){
+          h = h.filter(x => !(x.vol===v && x.p===p));
+        }
+        set('history', h);
+        renderHistorySheet();
+        return;
+      }
+      closeOverlays();
+      openReader(v, idx);
+    };
   });
-};
+}
+$('btnHistory').onclick = renderHistorySheet;
 
 $('btnToc').onclick = ()=>{
   const data = VOL_CACHE[curVol];
