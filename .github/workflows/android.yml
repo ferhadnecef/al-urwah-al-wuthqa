@@ -25,24 +25,28 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode signing keystore
+      - name: Build APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
-
-      - name: Build release APK
-        env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew assembleRelease
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk app-out.apk
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk app-out.apk
+          fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release.apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: al-urwah-al-wuthqa.apk
+          path: app-out.apk
           retention-days: 10
 
       - name: Publish GitHub Release
@@ -50,6 +54,6 @@ jobs:
         with:
           tag_name: v1.0-b${{ github.run_number }}
           name: Al-Urwah al-Wuthqa v1.0 (build ${{ github.run_number }})
-          files: app/build/outputs/apk/release/app-release.apk
+          files: app-out.apk
           make_latest: true
           generate_release_notes: true
