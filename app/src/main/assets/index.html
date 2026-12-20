@@ -142,7 +142,7 @@ header{
 .htitle h1{margin:0;font-size:18px;font-weight:700;color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .htitle small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-main{max-width:760px;margin:0 auto;padding:12px 14px 28px}
+main{max-width:var(--measure,760px);margin:0 auto;padding:12px 14px 28px}
 
 /* Home cards */
 .resume-card{
@@ -201,10 +201,10 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 28px}
 .page-card h2.bh{
   margin:14px 0 8px;font-size:1.08em;color:var(--gold);font-weight:700;line-height:1.55;
 }
-.page-card p.bp{margin:0 0 12px;text-align:justify}
+.page-card p.bp{margin:0 0 12px;text-align:var(--align,justify)}
 .page-card a.mk{
-  display:inline-block;color:var(--ac);font-weight:700;font-size:.82em;
-  padding:0 3px;margin:0 1px;border-radius:6px;background:var(--soft);
+  display:inline-block;color:var(--ac);font-weight:700;font-size:.88em;
+  padding:1px 5px;margin:0 2px;border-radius:7px;background:var(--soft);
   cursor:pointer;text-decoration:none;vertical-align:baseline;
 }
 .page-card a.mk.hit{
@@ -212,16 +212,17 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 28px}
 }
 
 .inline-notes{
-  margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);
+  margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);
 }
-.inline-notes-title{font-size:13px;font-weight:700;color:var(--head);margin-bottom:8px}
+.inline-notes-title{font-size:15px;font-weight:700;color:var(--head);margin-bottom:10px}
 .note-card{
-  background:var(--surface);border:1px solid var(--line);border-radius:12px;
-  padding:10px 12px;margin-bottom:8px;font-size:15px;line-height:1.65;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;margin-bottom:10px;
+  font-size:calc(var(--fs) * 0.92);line-height:var(--lh);
 }
-.note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.note-num{font-weight:700;color:var(--ac);font-size:13px}
-.note-marja{font-size:12px;color:var(--gold);font-weight:600}
+.note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.note-num{font-weight:700;color:var(--ac);font-size:.92em}
+.note-marja{font-size:.88em;color:var(--gold);font-weight:600}
 
 .rfoot{
   position:fixed;left:0;right:0;bottom:0;z-index:20;
@@ -245,30 +246,67 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 28px}
   position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);
 }
 .drawer{
-  position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);z-index:50;
+  position:fixed;top:0;bottom:0;left:0;width:min(88vw,360px);z-index:50;
   background:var(--bg);border-right:1px solid var(--line);
-  padding:calc(16px + env(safe-area-inset-top)) 16px 24px;
+  padding:calc(16px + env(safe-area-inset-top)) 16px 28px;
   overflow-y:auto;transform:translateX(-100%);transition:transform .2s ease;
 }
 .drawer.open{transform:translateX(0)}
-.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.dhead h3{margin:0;font-size:17px;color:var(--head)}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.dhead h3{margin:0;font-size:19px;font-weight:700;color:var(--fg)}
+.dhead small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .dsec{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.dsec-head{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px}
-.dsec-head b{color:var(--fg)}
+.dsec:last-child{border-bottom:none}
+.dsec-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);margin-bottom:10px}
+.dsec-head b{color:var(--fg);font-size:14px}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tcard{
-  padding:10px 6px;border-radius:12px;font-size:12px;font-weight:600;
-  display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+  padding:8px 6px 10px;border-radius:14px;font-size:13px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;
+  background:var(--surface);border:1.5px solid var(--line);color:var(--mut);
 }
-.tcard.active{border-color:var(--ac);background:var(--soft);color:var(--head)}
-.tsw{width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}
-.tsw.auto{background:linear-gradient(135deg,#fbfaf7 50%,#111518 50%)}
+.tcard.active{border:2px solid var(--ac);background:var(--soft);color:var(--ac)}
+.tsw{width:100%;height:26px;border-radius:8px;border:1px solid var(--line)}
+.tsw.auto{background:linear-gradient(115deg,#fbfaf7 49%,#0a0c0e 51%)}
 .tsw.amoled{background:#000000}
-.tsw.glass{background:linear-gradient(120deg,#70757c 0%,#262a30 50%,#050608 100%)}
+.tsw.glass{background:linear-gradient(110deg,#7a8088 0%,#262a30 48%,#050608 100%)}
+.fs-row{display:flex;align-items:center;gap:10px}
+.fs-btn{
+  flex:1;height:40px;border-radius:999px;font-size:15px;font-weight:700;
+  cursor:pointer;background:var(--surface);border:1px solid var(--line);color:var(--fg);
+}
+.fs-btn:active{transform:scale(.97)}
+.fs-val{min-width:42px;text-align:center;font-size:16px;font-weight:700;color:var(--fg)}
+.seg{
+  display:flex;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:4px;gap:4px;
+}
+.seg button{
+  flex:1;border:none;background:transparent;border-radius:999px;
+  padding:8px 6px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;
+}
+.seg button.active{
+  background:var(--card);color:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.22);
+}
 input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:transparent}
-.chkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer}
-.chkrow input{width:18px;height:18px;accent-color:var(--ac)}
+.swrow{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:6px 0;cursor:pointer;
+}
+.swrow-txt strong{display:block;font-size:14px;color:var(--fg);margin-bottom:2px}
+.swrow-txt span{display:block;font-size:12px;color:var(--mut)}
+.sw{position:relative;width:48px;height:28px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw-track{
+  position:absolute;inset:0;border-radius:999px;background:var(--surface);
+  border:1px solid var(--line);transition:.2s;
+}
+.sw-track:before{
+  content:"";position:absolute;width:22px;height:22px;border-radius:50%;
+  left:2px;top:2px;background:var(--mut);transition:.2s;
+}
+.sw input:checked + .sw-track{background:var(--ac);border-color:var(--ac)}
+.sw input:checked + .sw-track:before{transform:translateX(20px);background:#fff}
 
 .sheet{
   position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:78vh;
@@ -308,14 +346,11 @@ input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:tra
 
 <header>
   <div class="hgroup">
-    <button class="hbtn" id="btnBack" hidden title="رجوع" aria-label="رجوع">
+    <button class="hbtn" id="btnBack" hidden title="رجوع" aria-label="رجوع" style="border-radius:50%">
       <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
     </button>
-    <button class="hbtn" id="btnSettings" title="الإعدادات" aria-label="الإعدادات">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </button>
-    <button class="hbtn" id="btnBookmarks" title="المفضلة" aria-label="المفضلة">
-      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <button class="hbtn" id="btnSearch" title="بحث" aria-label="بحث" style="border-radius:50%">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </button>
   </div>
   <div class="htitle">
@@ -323,14 +358,17 @@ input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:tra
     <small id="hdrSub">السيد محمد كاظم اليزدي · تعليقة ٤١ مرجعاً</small>
   </div>
   <div class="hgroup">
-    <button class="hbtn" id="btnToc" hidden title="الفهرس" aria-label="الفهرس">
+    <button class="hbtn" id="btnToc" hidden title="الفهرس" aria-label="الفهرس" style="border-radius:50%">
       <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
     </button>
-    <button class="hbtn" id="btnStarPage" hidden title="حفظ الصفحة" aria-label="حفظ الصفحة">
+    <button class="hbtn" id="btnStarPage" hidden title="حفظ الصفحة" aria-label="حفظ الصفحة" style="border-radius:50%">
       <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
     </button>
-    <button class="hbtn" id="btnSearch" title="بحث" aria-label="بحث">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <button class="hbtn" id="btnBookmarks" title="المفضلة" aria-label="المفضلة" style="border-radius:50%">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </button>
+    <button class="hbtn" id="btnSettings" title="الإعدادات" aria-label="الإعدادات" style="border-radius:50%">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
 </header>
@@ -396,8 +434,11 @@ input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:tra
 <!-- Settings Drawer -->
 <aside class="drawer" id="drawer">
   <div class="dhead">
-    <h3>الإعدادات</h3>
-    <button class="hbtn" id="btnCloseDrawer" aria-label="إغلاق">✕</button>
+    <div>
+      <h3>إعدادات القراءة</h3>
+      <small>المظهر والخط والراحة</small>
+    </div>
+    <button class="hbtn" id="btnCloseDrawer" aria-label="إغلاق" style="border-radius:50%">✕</button>
   </div>
   <div class="dsec">
     <div class="dsec-head"><span>المظهر</span><b id="themeLabel">تلقائي</b></div>
@@ -408,17 +449,46 @@ input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:tra
     </div>
   </div>
   <div class="dsec">
-    <div class="dsec-head"><span>حجم الخط</span><b id="fsLabel">20 px</b></div>
-    <input type="range" id="rngFs" min="15" max="32" step="1">
+    <div class="dsec-head"><span>حجم النص</span><b id="fsLabel">20 px</b></div>
+    <div class="fs-row">
+      <button class="fs-btn" id="btnFsMinus">A-</button>
+      <span class="fs-val" id="fsVal">20</span>
+      <button class="fs-btn" id="btnFsPlus">A+</button>
+    </div>
   </div>
   <div class="dsec">
     <div class="dsec-head"><span>تباعد الأسطر</span><b id="lhLabel">1.85</b></div>
     <input type="range" id="rngLh" min="1.4" max="2.4" step="0.05">
   </div>
   <div class="dsec">
-    <label class="chkrow">
-      <span>إظهار تعليقات المرجع أسفل النص</span>
-      <input type="checkbox" id="chkInlineNotes">
+    <div class="dsec-head"><span>عرض النص</span></div>
+    <div class="seg" id="segMeasure">
+      <button data-m="560px">ضيّق</button>
+      <button data-m="760px">عادي</button>
+      <button data-m="100%">واسع</button>
+    </div>
+  </div>
+  <div class="dsec">
+    <div class="dsec-head"><span>المحاذاة</span></div>
+    <div class="seg" id="segAlign">
+      <button data-a="justify">ضبط</button>
+      <button data-a="right">إلى اليمين</button>
+    </div>
+  </div>
+  <div class="dsec">
+    <label class="swrow">
+      <div class="swrow-txt">
+        <strong>التشكيل</strong>
+        <span>إظهار علامات التشكيل في النص العربي</span>
+      </div>
+      <span class="sw"><input type="checkbox" id="chkDiac"><span class="sw-track"></span></span>
+    </label>
+    <label class="swrow" style="margin-top:10px">
+      <div class="swrow-txt">
+        <strong>الحواشي أسفل المتن</strong>
+        <span>إظهار تعليقات المرجع مباشرة تحت الصفحة</span>
+      </div>
+      <span class="sw"><input type="checkbox" id="chkInlineNotes"><span class="sw-track"></span></span>
     </label>
   </div>
 </aside>
@@ -471,10 +541,17 @@ mqDark.addEventListener('change', ()=>{ if(get('theme','auto')==='auto') R.datas
 function applyFont(){
   const fs = get('fs', 20);
   const lh = get('lh', 1.85);
+  const ms = get('measure', '760px');
+  const al = get('align', 'justify');
   R.style.setProperty('--fs', fs+'px');
   R.style.setProperty('--lh', lh);
-  $('rngFs').value = fs; $('fsLabel').textContent = fs+' px';
-  $('rngLh').value = lh; $('lhLabel').textContent = lh;
+  R.style.setProperty('--measure', ms);
+  R.style.setProperty('--align', al);
+  $('fsLabel').textContent = fs+' px';
+  $('fsVal').textContent = fs;
+  $('rngLh').value = lh; $('lhLabel').textContent = Number(lh).toFixed(2);
+  $('segMeasure').querySelectorAll('button').forEach(b=> b.classList.toggle('active', b.dataset.m === ms));
+  $('segAlign').querySelectorAll('button').forEach(b=> b.classList.toggle('active', b.dataset.a === al));
 }
 
 function toast(msg){
@@ -597,10 +674,12 @@ function renderPage(){
   updateStarIcon(curVol, pg.p);
 
   const box = $('pageContent');
+  const showDiac = get('diac', true);
+  const fmtTxt = s => showDiac ? s : s.replace(/[\u064B-\u065F\u0670]/g,'');
   let html = '';
   for(const blk of pg.m){
-    if(blk.h) html += `<h2 class="bh">${blk.h}</h2>`;
-    else if(blk.t) html += `<p class="bp">${blk.t.replace(/\n/g,'<br>')}</p>`;
+    if(blk.h) html += `<h2 class="bh">${fmtTxt(blk.h)}</h2>`;
+    else if(blk.t) html += `<p class="bp">${fmtTxt(blk.t).replace(/\n/g,'<br>')}</p>`;
   }
 
   // Inline notes if enabled (or for selected marja)
@@ -612,7 +691,7 @@ function renderPage(){
         for(const item of arr){
           const keys = item.nk || [];
           if(!marja || keys.includes(marja)){
-            cards.push(`<div class="note-card"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(item.n||[]).join('، ')}</span></div><div>${item.t}</div></div>`);
+            cards.push(`<div class="note-card"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(item.n||[]).join('، ')}</span></div><div>${fmtTxt(item.t)}</div></div>`);
           }
         }
       }
@@ -783,8 +862,13 @@ $('inpSearch').onkeydown = e => { if(e.key === 'Enter') runSearch(); };
 
 // Settings bindings
 $('themeGrid').querySelectorAll('button').forEach(b=> b.onclick = ()=> applyTheme(b.dataset.th));
-$('rngFs').oninput = e => { set('fs', Number(e.target.value)); applyFont(); };
+$('btnFsMinus').onclick = ()=> { const fs = Math.max(14, get('fs',20)-1); set('fs', fs); applyFont(); };
+$('btnFsPlus').onclick = ()=> { const fs = Math.min(34, get('fs',20)+1); set('fs', fs); applyFont(); };
 $('rngLh').oninput = e => { set('lh', Number(e.target.value)); applyFont(); };
+$('segMeasure').querySelectorAll('button').forEach(b=> b.onclick = ()=> { set('measure', b.dataset.m); applyFont(); });
+$('segAlign').querySelectorAll('button').forEach(b=> b.onclick = ()=> { set('align', b.dataset.a); applyFont(); });
+$('chkDiac').checked = get('diac', true);
+$('chkDiac').onchange = e => { set('diac', e.target.checked); if(curView==='reader') renderPage(); };
 $('chkInlineNotes').checked = get('inlineNotes', true);
 $('chkInlineNotes').onchange = e => {
   set('inlineNotes', e.target.checked);
