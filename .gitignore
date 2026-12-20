@@ -1,0 +1,8 @@
+.gradle/
+build/
+app/build/
+local.properties
+my-upload-key.jks
+*.iml
+.idea/
+.DS_Store

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>العروة الوثقى والتعليقات عليها</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fbfaf7;
+  --fg:#1c1b18;
+  --mut:#68645b;
+  --head:#1b5e4b;
+  --ac:#1b5e4b;
+  --gold:#8a6a0c;
+  --red:#a02020;
+  --soft:rgba(27,94,75,.09);
+  --line:#e2ddd1;
+  --surface:#f2eee4;
+  --card:#ffffff;
+  --shadow:0 8px 26px rgba(25,35,30,.10);
+  --ui:system-ui,-apple-system,"Noto Sans Arabic","Segoe UI",sans-serif;
+  --fs:20px;
+  --lh:1.85;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111518;
+  --fg:#e6e8ea;
+  --mut:#9aa2a9;
+  --head:#64cca8;
+  --ac:#52b79c;
+  --gold:#e6c65c;
+  --red:#ff8f85;
+  --soft:rgba(82,183,156,.14);
+  --line:#273036;
+  --surface:#182026;
+  --card:#151b20;
+  --shadow:0 10px 30px rgba(0,0,0,.44);
+}
+html[data-theme="amoled"]{
+  color-scheme:dark;
+  --bg:#000000;
+  --fg:#eceef0;
+  --mut:#8e969d;
+  --head:#64cca8;
+  --ac:#52b79c;
+  --gold:#e6c65c;
+  --red:#ff8f85;
+  --soft:rgba(82,183,156,.15);
+  --line:#20272c;
+  --surface:#0c0f12;
+  --card:#07090b;
+  --shadow:0 10px 30px rgba(0,0,0,.72);
+}
+html[data-theme="glass"]{
+  color-scheme:dark;
+  --bg:#000000;
+  --fg:#f5f5f7;
+  --mut:#8e8e93;
+  --head:#34d399;
+  --ac:#34d399;
+  --gold:#e5c158;
+  --red:#ff8f85;
+  --soft:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.13);
+  --surface:rgba(255,255,255,.08);
+  --card:rgba(20,20,23,.82);
+  --shadow:0 14px 36px rgba(0,0,0,.74);
+}
+html[data-theme="glass"] body{
+  background:radial-gradient(circle at 20% 0%,rgba(52,211,153,.11),transparent 42%),radial-gradient(circle at 85% 95%,rgba(229,193,88,.08),transparent 45%),#000000;
+}
+html[data-theme="glass"] header,
+html[data-theme="glass"] .rfoot{
+  background:rgba(16,16,18,.74);
+  -webkit-backdrop-filter:blur(32px) saturate(160%);
+  backdrop-filter:blur(32px) saturate(160%);
+  border-color:rgba(255,255,255,.12);
+}
+html[data-theme="glass"] .hbtn{
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20);
+}
+html[data-theme="glass"] .hbtn.active{
+  background:rgba(255,255,255,.19);border-color:rgba(255,255,255,.26);color:var(--ac);
+}
+html[data-theme="glass"] .drawer,
+html[data-theme="glass"] .sheet,
+html[data-theme="glass"] .toast{
+  background:rgba(26,26,30,.82);
+  -webkit-backdrop-filter:blur(34px) saturate(160%);
+  backdrop-filter:blur(34px) saturate(160%);
+  border-color:rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 14px 36px rgba(0,0,0,.75);
+}
+html[data-theme="glass"] .card,
+html[data-theme="glass"] .tile,
+html[data-theme="glass"] .resume-card,
+html[data-theme="glass"] .item,
+html[data-theme="glass"] .note-card{
+  background:rgba(20,20,23,.82);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+}
+html[data-theme="glass"] .resume-btn{
+  background:rgba(52,211,153,.90);color:#041a12;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);font-size:16px}
+body{
+  margin:0;color:var(--fg);background:var(--bg);
+  font-family:var(--ui);min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom);
+  overflow-x:hidden;
+}
+[hidden]{display:none!important}
+button,input,select{
+  font-family:var(--ui);color:var(--fg);
+  background:var(--surface);border:1px solid var(--line);
+}
+
+header{
+  position:sticky;top:0;z-index:20;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.hgroup{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.hbtn{
+  width:40px;height:40px;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;background:var(--surface);border:1px solid var(--line);
+  padding:0;font-size:18px;
+}
+.hbtn:active{transform:scale(.96)}
+.hbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.htitle{flex:1;min-width:0;text-align:center}
+.htitle h1{margin:0;font-size:18px;font-weight:700;color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htitle small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+main{max-width:760px;margin:0 auto;padding:12px 14px 28px}
+
+/* Home cards */
+.resume-card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:12px 14px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.resume-info{min-width:0;flex:1}
+.resume-lbl{font-size:12px;color:var(--mut);margin-bottom:2px}
+.resume-txt{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume-acts{display:flex;gap:8px;flex-shrink:0}
+.resume-btn{
+  background:var(--ac);color:#fff;border:none;border-radius:12px;
+  padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;
+}
+.pill-btn{
+  background:var(--surface);color:var(--fg);border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;font-size:13px;cursor:pointer;
+}
+
+.marja-bar{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:12px 14px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.marja-bar label{font-size:13px;color:var(--mut);font-weight:600}
+.marja-bar select{
+  flex:1;min-width:180px;padding:9px 12px;border-radius:12px;font-size:14px;
+  background:var(--surface);border:1px solid var(--line);color:var(--fg);
+}
+
+.sec-title{font-size:14px;font-weight:700;color:var(--mut);margin:14px 4px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:14px 12px;cursor:pointer;text-align:right;
+  display:flex;flex-direction:column;gap:6px;
+  transition:transform .12s;
+}
+.tile:active{transform:scale(.98)}
+.tile-top{display:flex;align-items:center;justify-content:space-between}
+.tile-num{
+  font-size:12px;font-weight:700;color:var(--ac);
+  background:var(--soft);padding:3px 9px;border-radius:999px;
+}
+.tile-pg{font-size:11px;color:var(--mut)}
+.tile-title{font-size:16px;font-weight:700;color:var(--fg)}
+.tile-sub{font-size:12px;color:var(--mut);line-height:1.45}
+
+/* Reader */
+.reader-box{padding-bottom:76px}
+.page-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:18px 16px;font-size:var(--fs);line-height:var(--lh);
+}
+.page-card h2.bh{
+  margin:14px 0 8px;font-size:1.08em;color:var(--gold);font-weight:700;line-height:1.55;
+}
+.page-card p.bp{margin:0 0 12px;text-align:justify}
+.page-card a.mk{
+  display:inline-block;color:var(--ac);font-weight:700;font-size:.82em;
+  padding:0 3px;margin:0 1px;border-radius:6px;background:var(--soft);
+  cursor:pointer;text-decoration:none;vertical-align:baseline;
+}
+.page-card a.mk.hit{
+  background:var(--gold);color:#111;
+}
+
+.inline-notes{
+  margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);
+}
+.inline-notes-title{font-size:13px;font-weight:700;color:var(--head);margin-bottom:8px}
+.note-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;margin-bottom:8px;font-size:15px;line-height:1.65;
+}
+.note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.note-num{font-weight:700;color:var(--ac);font-size:13px}
+.note-marja{font-size:12px;color:var(--gold);font-weight:600}
+
+.rfoot{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:var(--bg);border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.rfoot button{
+  padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;
+}
+.rfoot button:disabled{opacity:.4}
+.pg-jump{
+  display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);
+}
+.pg-jump input{
+  width:64px;text-align:center;padding:7px 6px;border-radius:10px;font-size:14px;
+}
+
+/* Backdrop, Drawer, Bottom Sheet */
+.backdrop{
+  position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);
+}
+.drawer{
+  position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);z-index:50;
+  background:var(--bg);border-right:1px solid var(--line);
+  padding:calc(16px + env(safe-area-inset-top)) 16px 24px;
+  overflow-y:auto;transform:translateX(-100%);transition:transform .2s ease;
+}
+.drawer.open{transform:translateX(0)}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dhead h3{margin:0;font-size:17px;color:var(--head)}
+.dsec{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.dsec-head{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px}
+.dsec-head b{color:var(--fg)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tcard{
+  padding:10px 6px;border-radius:12px;font-size:12px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+}
+.tcard.active{border-color:var(--ac);background:var(--soft);color:var(--head)}
+.tsw{width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}
+.tsw.auto{background:linear-gradient(135deg,#fbfaf7 50%,#111518 50%)}
+.tsw.amoled{background:#000000}
+.tsw.glass{background:linear-gradient(120deg,#70757c 0%,#262a30 50%,#050608 100%)}
+input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:transparent}
+.chkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer}
+.chkrow input{width:18px;height:18px;accent-color:var(--ac)}
+
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:78vh;
+  background:var(--bg);border-top:1px solid var(--line);
+  border-radius:20px 20px 0 0;
+  padding:14px 16px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .2s ease;
+}
+.sheet.open{transform:translateY(0)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet-head h3{margin:0;font-size:16px;color:var(--head)}
+.sheet-body{overflow-y:auto;flex:1}
+
+.item{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:11px 13px;margin-bottom:8px;cursor:pointer;
+}
+.item-title{font-size:15px;font-weight:600;color:var(--fg);margin-bottom:3px}
+.item-sub{font-size:12px;color:var(--mut)}
+
+.sbox{display:flex;gap:8px;margin-bottom:12px}
+.sbox input{flex:1;padding:10px 12px;border-radius:12px;font-size:15px}
+.sbox button{padding:10px 16px;border-radius:12px;background:var(--ac);color:#fff;border:none;font-weight:600;cursor:pointer}
+.sscope{display:flex;gap:8px;margin-bottom:12px}
+.sscope button{flex:1;padding:8px;border-radius:10px;font-size:13px;cursor:pointer}
+.sscope button.active{background:var(--soft);border-color:var(--ac);color:var(--head);font-weight:700}
+
+.toast{
+  position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:60;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:8px 16px;font-size:13px;box-shadow:var(--shadow);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hgroup">
+    <button class="hbtn" id="btnBack" hidden title="رجوع" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="hbtn" id="btnSettings" title="الإعدادات" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button class="hbtn" id="btnBookmarks" title="المفضلة" aria-label="المفضلة">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </button>
+  </div>
+  <div class="htitle">
+    <h1 id="hdrTitle">العروة الوثقى</h1>
+    <small id="hdrSub">السيد محمد كاظم اليزدي · تعليقة ٤١ مرجعاً</small>
+  </div>
+  <div class="hgroup">
+    <button class="hbtn" id="btnToc" hidden title="الفهرس" aria-label="الفهرس">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    </button>
+    <button class="hbtn" id="btnStarPage" hidden title="حفظ الصفحة" aria-label="حفظ الصفحة">
+      <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button class="hbtn" id="btnSearch" title="بحث" aria-label="بحث">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Home View -->
+  <section id="viewHome">
+    <div class="resume-card" id="resumeCard" hidden>
+      <div class="resume-info">
+        <div class="resume-lbl">متابعة القراءة</div>
+        <div class="resume-txt" id="resumeTxt">—</div>
+      </div>
+      <div class="resume-acts">
+        <button class="resume-btn" id="btnResume">متابعة</button>
+        <button class="pill-btn" id="btnHistory">السجل</button>
+      </div>
+    </div>
+
+    <div class="marja-bar">
+      <label for="marjaSelect">المرجع:</label>
+      <select id="marjaSelect"></select>
+    </div>
+
+    <div class="sec-title">أجزاء الكتاب (١٥ جزءاً)</div>
+    <div class="grid" id="volGrid"></div>
+  </section>
+
+  <!-- Reader View -->
+  <section id="viewReader" class="reader-box" hidden>
+    <div class="marja-bar" style="margin-bottom:10px">
+      <label for="marjaReader">المرجع:</label>
+      <select id="marjaReader"></select>
+    </div>
+    <div class="page-card" id="pageContent"></div>
+    <div class="rfoot">
+      <button id="btnPrev">السابق</button>
+      <div class="pg-jump">
+        <span>ص</span>
+        <input type="number" id="inpPage" min="1" inputmode="numeric">
+        <span id="lblTotal">/ 1</span>
+      </div>
+      <button id="btnNext">التالي</button>
+    </div>
+  </section>
+
+  <!-- Search View -->
+  <section id="viewSearch" hidden>
+    <div class="sbox">
+      <input type="search" id="inpSearch" placeholder="ابحث في المتن والتعليقات...">
+      <button id="btnDoSearch">بحث</button>
+    </div>
+    <div class="sscope">
+      <button id="scopeCur" class="active">الجزء الحالي</button>
+      <button id="scopeAll">كل الأجزاء (١–١٥)</button>
+    </div>
+    <div id="searchStatus" class="sec-title" hidden></div>
+    <div id="searchResults"></div>
+  </section>
+</main>
+
+<div class="backdrop" id="backdrop" hidden></div>
+
+<!-- Settings Drawer -->
+<aside class="drawer" id="drawer">
+  <div class="dhead">
+    <h3>الإعدادات</h3>
+    <button class="hbtn" id="btnCloseDrawer" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="dsec">
+    <div class="dsec-head"><span>المظهر</span><b id="themeLabel">تلقائي</b></div>
+    <div class="tgrid" id="themeGrid">
+      <button class="tcard" data-th="auto" data-lbl="تلقائي"><span class="tsw auto"></span>تلقائي</button>
+      <button class="tcard" data-th="amoled" data-lbl="AMOLED"><span class="tsw amoled"></span>AMOLED</button>
+      <button class="tcard" data-th="glass" data-lbl="الزجاج"><span class="tsw glass"></span>الزجاج</button>
+    </div>
+  </div>
+  <div class="dsec">
+    <div class="dsec-head"><span>حجم الخط</span><b id="fsLabel">20 px</b></div>
+    <input type="range" id="rngFs" min="15" max="32" step="1">
+  </div>
+  <div class="dsec">
+    <div class="dsec-head"><span>تباعد الأسطر</span><b id="lhLabel">1.85</b></div>
+    <input type="range" id="rngLh" min="1.4" max="2.4" step="0.05">
+  </div>
+  <div class="dsec">
+    <label class="chkrow">
+      <span>إظهار تعليقات المرجع أسفل النص</span>
+      <input type="checkbox" id="chkInlineNotes">
+    </label>
+  </div>
+</aside>
+
+<!-- Bottom Sheet (Notes / TOC / Bookmarks / History) -->
+<section class="sheet" id="sheet">
+  <div class="sheet-head">
+    <h3 id="sheetTitle">—</h3>
+    <button class="hbtn" id="btnCloseSheet" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data/meta.js"></script>
+<script>
+(()=>{
+const $ = id => document.getElementById(id);
+const R = document.documentElement;
+const META = window.__URWA_META || {vols:[], maraji:[]};
+const VOL_CACHE = {};
+
+const get = (k, d) => { try{ const v = localStorage.getItem('urwa_'+k); return v===null?d:JSON.parse(v); }catch{return d;} };
+const set = (k, v) => { try{ localStorage.setItem('urwa_'+k, JSON.stringify(v)); }catch{} };
+
+let curView = 'home';
+let curVol = 1;
+let curIdx = 0; // 0-based index in vol.pg
+let searchScope = 'cur';
+
+const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+function resolveTheme(th){
+  if(th === 'auto') return mqDark.matches ? 'dark' : 'light';
+  return th;
+}
+function applyTheme(th){
+  set('theme', th);
+  R.dataset.theme = resolveTheme(th);
+  let lbl = 'تلقائي';
+  $('themeGrid').querySelectorAll('button').forEach(b=>{
+    const on = b.dataset.th === th;
+    b.classList.toggle('active', on);
+    if(on) lbl = b.dataset.lbl;
+  });
+  $('themeLabel').textContent = lbl;
+}
+mqDark.addEventListener('change', ()=>{ if(get('theme','auto')==='auto') R.dataset.theme = resolveTheme('auto'); });
+
+function applyFont(){
+  const fs = get('fs', 20);
+  const lh = get('lh', 1.85);
+  R.style.setProperty('--fs', fs+'px');
+  R.style.setProperty('--lh', lh);
+  $('rngFs').value = fs; $('fsLabel').textContent = fs+' px';
+  $('rngLh').value = lh; $('lhLabel').textContent = lh;
+}
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(()=> t.hidden = true, 2200);
+}
+
+function loadVol(vol){
+  if(VOL_CACHE[vol]) return Promise.resolve(VOL_CACHE[vol]);
+  return new Promise((resolve, reject)=>{
+    window.__URWA_LOAD = (v, data)=>{ VOL_CACHE[v] = data; resolve(data); };
+    const s = document.createElement('script');
+    s.src = `data/vol${vol}.js`;
+    s.onload = ()=> s.remove();
+    s.onerror = ()=> { s.remove(); reject(new Error('load failed')); };
+    document.head.appendChild(s);
+  });
+}
+
+function populateMarja(){
+  const sel1 = $('marjaSelect'), sel2 = $('marjaReader');
+  const saved = get('marja', '');
+  const html = `<option value="">الكل (${META.maraji.length} مرجعاً)</option>` +
+    META.maraji.map(m => `<option value="${m.k}">${m.d} (${m.c})</option>`).join('');
+  sel1.innerHTML = html; sel2.innerHTML = html;
+  sel1.value = saved; sel2.value = saved;
+}
+function onMarjaChange(val){
+  set('marja', val);
+  $('marjaSelect').value = val;
+  $('marjaReader').value = val;
+  if(curView === 'reader') renderPage();
+}
+$('marjaSelect').onchange = e => onMarjaChange(e.target.value);
+$('marjaReader').onchange = e => onMarjaChange(e.target.value);
+
+function renderHome(){
+  const last = get('last', null);
+  if(last){
+    $('resumeCard').hidden = false;
+    $('resumeTxt').textContent = `الجزء ${last.vol} · صفحة ${last.p}`;
+  } else {
+    $('resumeCard').hidden = true;
+  }
+  $('volGrid').innerHTML = META.vols.map(v => `
+    <button class="tile" data-vol="${v.vol}">
+      <div class="tile-top">
+        <span class="tile-num">الجزء ${v.vol}</span>
+        <span class="tile-pg">${v.pages} ص</span>
+      </div>
+      <div class="tile-title">الجزء ${v.vol}</div>
+      <div class="tile-sub">${v.sub}</div>
+    </button>
+  `).join('');
+  $('volGrid').querySelectorAll('.tile').forEach(b=>{
+    b.onclick = ()=> openReader(Number(b.dataset.vol), 0);
+  });
+}
+
+function setView(v){
+  curView = v;
+  $('viewHome').hidden = v !== 'home';
+  $('viewReader').hidden = v !== 'reader';
+  $('viewSearch').hidden = v !== 'search';
+  $('btnBack').hidden = v === 'home';
+  $('btnToc').hidden = v !== 'reader';
+  $('btnStarPage').hidden = v !== 'reader';
+  $('btnBookmarks').hidden = v !== 'home';
+  if(v === 'home'){
+    $('hdrTitle').textContent = 'العروة الوثقى';
+    $('hdrSub').textContent = 'السيد محمد كاظم اليزدي · تعليقة ٤١ مرجعاً';
+    renderHome();
+  } else if(v === 'search'){
+    $('hdrTitle').textContent = 'البحث';
+    $('hdrSub').textContent = searchScope === 'cur' ? `في الجزء ${curVol}` : 'في جميع الأجزاء (١–١٥)';
+  }
+}
+
+async function openReader(vol, idxOrPage, isPageNum=false){
+  curVol = vol;
+  const data = await loadVol(vol);
+  if(isPageNum){
+    const found = data.pg.findIndex(x => x.p === idxOrPage);
+    curIdx = found >= 0 ? found : 0;
+  } else {
+    curIdx = Math.max(0, Math.min(idxOrPage, data.pg.length - 1));
+  }
+  setView('reader');
+  renderPage();
+  window.scrollTo(0, 0);
+}
+
+function updateStarIcon(vol, p){
+  const bms = get('bookmarks', []);
+  const on = bms.some(b => b.vol === vol && b.p === p);
+  $('btnStarPage').classList.toggle('active', on);
+  $('btnStarPage').style.color = on ? 'var(--gold)' : '';
+}
+
+function renderPage(){
+  const data = VOL_CACHE[curVol];
+  if(!data) return;
+  const pg = data.pg[curIdx];
+  const marja = get('marja', '');
+  $('hdrTitle').textContent = `الجزء ${curVol}`;
+  $('hdrSub').textContent = `صفحة ${pg.p} من ${data.pg.length}`;
+  $('inpPage').value = pg.p;
+  $('inpPage').max = data.pg[data.pg.length - 1].p;
+  $('lblTotal').textContent = `/ ${data.pg.length}`;
+  $('btnPrev').disabled = curIdx <= 0;
+  $('btnNext').disabled = curIdx >= data.pg.length - 1;
+
+  // Save last & history
+  set('last', {vol: curVol, idx: curIdx, p: pg.p});
+  let hist = get('history', []);
+  hist = [{vol: curVol, p: pg.p, idx: curIdx, t: Date.now()}, ...hist.filter(x => !(x.vol===curVol && x.p===pg.p))].slice(0, 30);
+  set('history', hist);
+  updateStarIcon(curVol, pg.p);
+
+  const box = $('pageContent');
+  let html = '';
+  for(const blk of pg.m){
+    if(blk.h) html += `<h2 class="bh">${blk.h}</h2>`;
+    else if(blk.t) html += `<p class="bp">${blk.t.replace(/\n/g,'<br>')}</p>`;
+  }
+
+  // Inline notes if enabled (or for selected marja)
+  const showInline = get('inlineNotes', true);
+  if(showInline && (pg.n || pg.f)){
+    const cards = [];
+    if(pg.n){
+      for(const [num, arr] of Object.entries(pg.n)){
+        for(const item of arr){
+          const keys = item.nk || [];
+          if(!marja || keys.includes(marja)){
+            cards.push(`<div class="note-card"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(item.n||[]).join('، ')}</span></div><div>${item.t}</div></div>`);
+          }
+        }
+      }
+    }
+    if(!marja && pg.f){
+      for(const [num, txt] of Object.entries(pg.f)){
+        cards.push(`<div class="note-card"><div class="note-head"><span class="note-num">[${num}]</span><span class="note-marja">توضيح</span></div><div>${txt}</div></div>`);
+      }
+    }
+    if(cards.length){
+      html += `<div class="inline-notes"><div class="inline-notes-title">الحواشي والتعليقات (${cards.length})</div>${cards.join('')}</div>`;
+    }
+  }
+  box.innerHTML = html;
+
+  // Highlight markers matching selected marja
+  box.querySelectorAll('a.mk').forEach(a=>{
+    const num = a.dataset.n;
+    if(marja && pg.n && pg.n[num]){
+      const hit = pg.n[num].some(it => (it.nk||[]).includes(marja));
+      if(hit) a.classList.add('hit');
+    }
+    a.onclick = e => {
+      e.preventDefault();
+      openNoteSheet(pg, num);
+    };
+  });
+}
+
+function openNoteSheet(pg, num){
+  const marja = get('marja', '');
+  const list = (pg.n && pg.n[num]) ? pg.n[num] : [];
+  const fNote = pg.f && pg.f[num];
+  let html = '';
+  for(const it of list){
+    const hit = marja && (it.nk||[]).includes(marja);
+    html += `<div class="note-card" style="${hit?'border-color:var(--gold)':''}"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(it.n||[]).join('، ')}</span></div><div>${it.t}</div></div>`;
+  }
+  if(fNote){
+    html += `<div class="note-card"><div class="note-head"><span class="note-num">[${num}]</span><span class="note-marja">توضيح</span></div><div>${fNote}</div></div>`;
+  }
+  if(!html) html = '<p style="color:var(--mut)">لا توجد تعليقات لهذا الرقم.</p>';
+  openSheet(`التعليقات على (${num})`, html);
+}
+
+function openSheet(title, html){
+  $('sheetTitle').textContent = title;
+  $('sheetBody').innerHTML = html;
+  $('backdrop').hidden = false;
+  $('sheet').classList.add('open');
+}
+function closeOverlays(){
+  $('backdrop').hidden = true;
+  $('drawer').classList.remove('open');
+  $('sheet').classList.remove('open');
+}
+
+$('btnSettings').onclick = ()=>{ $('backdrop').hidden = false; $('drawer').classList.add('open'); };
+$('btnCloseDrawer').onclick = closeOverlays;
+$('btnCloseSheet').onclick = closeOverlays;
+$('backdrop').onclick = closeOverlays;
+
+$('btnBack').onclick = ()=> setView('home');
+$('btnResume').onclick = ()=>{
+  const last = get('last', null);
+  if(last) openReader(last.vol, last.idx || 0);
+};
+$('btnPrev').onclick = ()=>{ if(curIdx > 0){ curIdx--; renderPage(); window.scrollTo(0,0); } };
+$('btnNext').onclick = ()=>{
+  const data = VOL_CACHE[curVol];
+  if(data && curIdx < data.pg.length - 1){ curIdx++; renderPage(); window.scrollTo(0,0); }
+};
+$('inpPage').onchange = e =>{
+  const val = Number(e.target.value);
+  if(!val) return;
+  openReader(curVol, val, true);
+};
+
+$('btnStarPage').onclick = ()=>{
+  const data = VOL_CACHE[curVol];
+  if(!data) return;
+  const pg = data.pg[curIdx];
+  let bms = get('bookmarks', []);
+  const exists = bms.some(b => b.vol===curVol && b.p===pg.p);
+  if(exists){
+    bms = bms.filter(b => !(b.vol===curVol && b.p===pg.p));
+    toast('تمت الإزالة من المفضلة');
+  } else {
+    bms.unshift({vol: curVol, p: pg.p, idx: curIdx, t: Date.now()});
+    toast('تم الحفظ في المفضلة');
+  }
+  set('bookmarks', bms);
+  updateStarIcon(curVol, pg.p);
+};
+
+$('btnBookmarks').onclick = ()=>{
+  const bms = get('bookmarks', []);
+  if(!bms.length) return openSheet('المفضلة', '<p style="color:var(--mut)">لا توجد صفحات محفوظة بعد.</p>');
+  const html = bms.map(b => `<div class="item" data-vol="${b.vol}" data-idx="${b.idx}"><div class="item-title">الجزء ${b.vol} · صفحة ${b.p}</div><div class="item-sub">${new Date(b.t).toLocaleDateString('ar')}</div></div>`).join('');
+  openSheet('المفضلة', html);
+  $('sheetBody').querySelectorAll('.item').forEach(el=>{
+    el.onclick = ()=>{ closeOverlays(); openReader(Number(el.dataset.vol), Number(el.dataset.idx)); };
+  });
+};
+
+$('btnHistory').onclick = ()=>{
+  const hist = get('history', []);
+  if(!hist.length) return openSheet('سجل القراءة', '<p style="color:var(--mut)">السجل فارغ.</p>');
+  const html = hist.map(h => `<div class="item" data-vol="${h.vol}" data-idx="${h.idx}"><div class="item-title">الجزء ${h.vol} · صفحة ${h.p}</div></div>`).join('');
+  openSheet('سجل القراءة', html);
+  $('sheetBody').querySelectorAll('.item').forEach(el=>{
+    el.onclick = ()=>{ closeOverlays(); openReader(Number(el.dataset.vol), Number(el.dataset.idx)); };
+  });
+};
+
+$('btnToc').onclick = ()=>{
+  const data = VOL_CACHE[curVol];
+  if(!data || !data.toc.length) return openSheet('الفهرس', '<p style="color:var(--mut)">لا يوجد فهرس لهذا الجزء.</p>');
+  const html = data.toc.map(t => `<div class="item" data-p="${t.p}"><div class="item-title">${t.t}</div><div class="item-sub">صفحة ${t.p}</div></div>`).join('');
+  openSheet(`فهرس الجزء ${curVol}`, html);
+  $('sheetBody').querySelectorAll('.item').forEach(el=>{
+    el.onclick = ()=>{ closeOverlays(); openReader(curVol, Number(el.dataset.p), true); };
+  });
+};
+
+$('btnSearch').onclick = ()=> setView('search');
+$('scopeCur').onclick = ()=>{ searchScope = 'cur'; $('scopeCur').classList.add('active'); $('scopeAll').classList.remove('active'); $('hdrSub').textContent = `في الجزء ${curVol}`; };
+$('scopeAll').onclick = ()=>{ searchScope = 'all'; $('scopeAll').classList.add('active'); $('scopeCur').classList.remove('active'); $('hdrSub').textContent = 'في جميع الأجزاء (١–١٥)'; };
+
+function normAr(s){
+  return (s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[ی]/g,'ي').replace(/[ک]/g,'ك').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه');
+}
+
+async function runSearch(){
+  const qRaw = $('inpSearch').value.trim();
+  if(qRaw.length < 2) return toast('اكتب كلمتين أو حرفين على الأقل');
+  const q = normAr(qRaw);
+  const vols = searchScope === 'cur' ? [curVol] : Array.from({length:15}, (_,i)=>i+1);
+  const res = [];
+  $('searchStatus').hidden = false;
+  $('searchResults').innerHTML = '';
+
+  for(const v of vols){
+    $('searchStatus').textContent = `جاري البحث في الجزء ${v}...`;
+    const data = await loadVol(v);
+    for(let i=0; i<data.pg.length; i++){
+      const pg = data.pg[i];
+      const text = pg.m.map(x => (x.h||x.t||'').replace(/<[^>]+>/g,'')).join(' ');
+      if(normAr(text).includes(q)){
+        const idx = normAr(text).indexOf(q);
+        const sn = text.slice(Math.max(0, idx-35), idx+85);
+        res.push({vol:v, p:pg.p, idx:i, sn});
+        if(res.length >= 120) break;
+      }
+    }
+    if(res.length >= 120) break;
+  }
+  $('searchStatus').textContent = `النتائج: ${res.length}${res.length>=120?'+':''}`;
+  $('searchResults').innerHTML = res.length
+    ? res.map(r => `<div class="item" data-vol="${r.vol}" data-idx="${r.idx}"><div class="item-title">الجزء ${r.vol} · ص ${r.p}</div><div class="item-sub">...${r.sn}...</div></div>`).join('')
+    : '<p style="color:var(--mut)">لم يتم العثور على نتائج.</p>';
+  $('searchResults').querySelectorAll('.item').forEach(el=>{
+    el.onclick = ()=> openReader(Number(el.dataset.vol), Number(el.dataset.idx));
+  });
+}
+$('btnDoSearch').onclick = runSearch;
+$('inpSearch').onkeydown = e => { if(e.key === 'Enter') runSearch(); };
+
+// Settings bindings
+$('themeGrid').querySelectorAll('button').forEach(b=> b.onclick = ()=> applyTheme(b.dataset.th));
+$('rngFs').oninput = e => { set('fs', Number(e.target.value)); applyFont(); };
+$('rngLh').oninput = e => { set('lh', Number(e.target.value)); applyFont(); };
+$('chkInlineNotes').checked = get('inlineNotes', true);
+$('chkInlineNotes').onchange = e => {
+  set('inlineNotes', e.target.checked);
+  if(curView === 'reader') renderPage();
+};
+
+// Back handler for Android
+window.__urwaBack = ()=>{
+  if($('drawer').classList.contains('open') || $('sheet').classList.contains('open')){
+    closeOverlays();
+    return true;
+  }
+  if(curView !== 'home'){
+    setView('home');
+    return true;
+  }
+  return false;
+};
+
+// Init
+applyTheme(get('theme', 'auto'));
+applyFont();
+populateMarja();
+setView('home');
+})();
+</script>
+</body>
+</html>

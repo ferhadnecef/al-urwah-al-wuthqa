@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ferhad.urwa'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.ferhad.urwa'
+        minSdk 24
+        targetSdk 34
+        versionCode = (System.getenv('VERSION_CODE') ?: '1').toInteger()
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv('KEYSTORE_PATH') ?: "${rootDir}/my-upload-key.jks"
+            storeFile = file(keystorePath)
+            storePassword = System.getenv('STORE_PASSWORD')
+            keyAlias = System.getenv('KEY_ALIAS') ?: 'upload'
+            keyPassword = System.getenv('KEY_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
