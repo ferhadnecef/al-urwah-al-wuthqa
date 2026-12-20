@@ -197,11 +197,20 @@ main{max-width:var(--measure,760px);margin:0 auto;padding:12px 14px 28px}
 .page-card{
   background:var(--card);border:1px solid var(--line);border-radius:18px;
   padding:18px 16px;font-size:var(--fs);line-height:var(--lh);
+  font-family:var(--rfont,var(--ui));margin:0 auto;
 }
+html[data-measure="narrow"] .page-card{padding:18px 28px}
+html[data-measure="normal"] .page-card{padding:18px 16px}
+html[data-measure="wide"] .page-card{padding:14px 10px}
+html[data-font="naskh"] .page-card{font-family:"Noto Naskh Arabic","Amiri","Droid Arabic Naskh",Georgia,serif}
+html[data-font="sys"] .page-card{font-family:system-ui,-apple-system,"Noto Sans Arabic",sans-serif}
+html[data-font="simple"] .page-card{font-family:"Droid Arabic Kufi","Noto Sans Arabic",Tahoma,Arial,sans-serif}
 .page-card h2.bh{
   margin:14px 0 8px;font-size:1.08em;color:var(--gold);font-weight:700;line-height:1.55;
 }
-.page-card p.bp{margin:0 0 12px;text-align:var(--align,justify)}
+.page-card p.bp{margin:0 0 12px;text-align:justify}
+html[data-align="right"] .page-card p.bp{text-align:right}
+html[data-align="justify"] .page-card p.bp{text-align:justify}
 .page-card a.mk{
   display:inline-block;color:var(--ac);font-weight:700;font-size:.88em;
   padding:1px 5px;margin:0 2px;border-radius:7px;background:var(--soft);
@@ -307,6 +316,22 @@ input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:tra
 }
 .sw input:checked + .sw-track{background:var(--ac);border-color:var(--ac)}
 .sw input:checked + .sw-track:before{transform:translateX(20px);background:#fff}
+.gh-wrap{padding-top:6px;display:flex;justify-content:center}
+.gh-pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;padding:11px 16px;border-radius:999px;text-decoration:none;
+  background:var(--surface);border:1px solid var(--line);color:var(--fg);
+  font-size:13px;font-weight:600;
+}
+html[data-theme="glass"] .gh-pill{
+  background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+}
+.gh-pill svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.gh-badge{
+  font-size:11px;padding:2px 8px;border-radius:999px;
+  background:var(--soft);color:var(--ac);font-weight:700;
+}
 
 .sheet{
   position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:78vh;
@@ -457,15 +482,23 @@ input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:tra
     </div>
   </div>
   <div class="dsec">
+    <div class="dsec-head"><span>الخط</span></div>
+    <div class="seg" id="segFont">
+      <button data-f="naskh">نسخ</button>
+      <button data-f="sys">النظام</button>
+      <button data-f="simple">بسيط</button>
+    </div>
+  </div>
+  <div class="dsec">
     <div class="dsec-head"><span>تباعد الأسطر</span><b id="lhLabel">1.85</b></div>
     <input type="range" id="rngLh" min="1.4" max="2.4" step="0.05">
   </div>
   <div class="dsec">
     <div class="dsec-head"><span>عرض النص</span></div>
     <div class="seg" id="segMeasure">
-      <button data-m="560px">ضيّق</button>
-      <button data-m="760px">عادي</button>
-      <button data-m="100%">واسع</button>
+      <button data-m="narrow">ضيّق</button>
+      <button data-m="normal">عادي</button>
+      <button data-m="wide">واسع</button>
     </div>
   </div>
   <div class="dsec">
@@ -490,6 +523,13 @@ input[type="range"]{width:100%;accent-color:var(--ac);border:none;background:tra
       </div>
       <span class="sw"><input type="checkbox" id="chkInlineNotes"><span class="sw-track"></span></span>
     </label>
+  </div>
+  <div class="gh-wrap">
+    <a class="gh-pill" href="https://github.com/ferhadnecef/al-urwah-al-wuthqa" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+      <span>GitHub · الكود المصدري</span>
+      <span class="gh-badge">GPL-3.0</span>
+    </a>
   </div>
 </aside>
 
@@ -541,15 +581,22 @@ mqDark.addEventListener('change', ()=>{ if(get('theme','auto')==='auto') R.datas
 function applyFont(){
   const fs = get('fs', 20);
   const lh = get('lh', 1.85);
-  const ms = get('measure', '760px');
+  const ms = get('measure', 'normal');
   const al = get('align', 'justify');
+  const ft = get('font', 'naskh');
   R.style.setProperty('--fs', fs+'px');
   R.style.setProperty('--lh', lh);
-  R.style.setProperty('--measure', ms);
-  R.style.setProperty('--align', al);
+  R.dataset.measure = ms;
+  R.dataset.align = al;
+  R.dataset.font = ft;
+  if($('pageContent')){
+    $('pageContent').style.fontSize = fs+'px';
+    $('pageContent').style.lineHeight = lh;
+  }
   $('fsLabel').textContent = fs+' px';
   $('fsVal').textContent = fs;
   $('rngLh').value = lh; $('lhLabel').textContent = Number(lh).toFixed(2);
+  $('segFont').querySelectorAll('button').forEach(b=> b.classList.toggle('active', b.dataset.f === ft));
   $('segMeasure').querySelectorAll('button').forEach(b=> b.classList.toggle('active', b.dataset.m === ms));
   $('segAlign').querySelectorAll('button').forEach(b=> b.classList.toggle('active', b.dataset.a === al));
 }
@@ -864,6 +911,7 @@ $('inpSearch').onkeydown = e => { if(e.key === 'Enter') runSearch(); };
 $('themeGrid').querySelectorAll('button').forEach(b=> b.onclick = ()=> applyTheme(b.dataset.th));
 $('btnFsMinus').onclick = ()=> { const fs = Math.max(14, get('fs',20)-1); set('fs', fs); applyFont(); };
 $('btnFsPlus').onclick = ()=> { const fs = Math.min(34, get('fs',20)+1); set('fs', fs); applyFont(); };
+$('segFont').querySelectorAll('button').forEach(b=> b.onclick = ()=> { set('font', b.dataset.f); applyFont(); });
 $('rngLh').oninput = e => { set('lh', Number(e.target.value)); applyFont(); };
 $('segMeasure').querySelectorAll('button').forEach(b=> b.onclick = ()=> { set('measure', b.dataset.m); applyFont(); });
 $('segAlign').querySelectorAll('button').forEach(b=> b.onclick = ()=> { set('align', b.dataset.a); applyFont(); });
