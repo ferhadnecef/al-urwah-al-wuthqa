@@ -394,6 +394,7 @@ html[data-theme="glass"] .selbar{
   border:none;cursor:pointer;background:var(--soft);color:var(--ac);white-space:nowrap;
 }
 .selbar button.share{background:var(--ac);color:#fff}
+mark.hl{background:var(--gold);color:#111;padding:0 3px;border-radius:4px;font-weight:700}
 </style>
 </head>
 <body>
@@ -721,7 +722,7 @@ function setView(v){
   }
 }
 
-async function openReader(vol, idxOrPage, isPageNum=false){
+async function openReader(vol, idxOrPage, isPageNum=false, highlightQ=''){
   curVol = vol;
   const data = await loadVol(vol);
   if(isPageNum){
@@ -731,8 +732,8 @@ async function openReader(vol, idxOrPage, isPageNum=false){
     curIdx = Math.max(0, Math.min(idxOrPage, data.pg.length - 1));
   }
   setView('reader');
-  renderPage();
-  window.scrollTo(0, 0);
+  renderPage(highlightQ);
+  if(!highlightQ) window.scrollTo(0, 0);
 }
 
 function updateStarIcon(vol, p){
@@ -742,7 +743,7 @@ function updateStarIcon(vol, p){
   $('btnStarPage').style.color = on ? 'var(--gold)' : '';
 }
 
-function renderPage(){
+function renderPage(highlightQ=''){
   const data = VOL_CACHE[curVol];
   if(!data) return;
   const pg = data.pg[curIdx];
@@ -796,9 +797,14 @@ function renderPage(){
   }
   box.innerHTML = html;
 
-  // Highlight markers matching selected marja
+  // Only keep real footnote links; replace plain numbered items (e.g. biographies) with plain text
   box.querySelectorAll('a.mk').forEach(a=>{
     const num = a.dataset.n;
+    const hasNote = (pg.n && pg.n[num] && pg.n[num].length) || (pg.f && pg.f[num]);
+    if(!hasNote){
+      a.replaceWith(document.createTextNode(a.textContent));
+      return;
+    }
     if(marja && pg.n && pg.n[num]){
       const hit = pg.n[num].some(it => (it.nk||[]).includes(marja));
       if(hit) a.classList.add('hit');
@@ -808,6 +814,34 @@ function renderPage(){
       openNoteSheet(pg, num);
     };
   });
+
+  if(highlightQ){
+    const nq = normAr(highlightQ.trim());
+    if(nq.length >= 2){
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
+      let firstHit = null, node;
+      while((node = walker.nextNode())){
+        if(node.parentElement && node.parentElement.closest('a.mk')) continue;
+        const m = findMatchRange(node.nodeValue, nq);
+        if(m){
+          const txt = node.nodeValue;
+          const frag = document.createDocumentFragment();
+          if(m.start > 0) frag.appendChild(document.createTextNode(txt.slice(0, m.start)));
+          const mk = document.createElement('mark');
+          mk.className = 'hl';
+          mk.textContent = txt.slice(m.start, m.end);
+          if(!firstHit){ mk.id = 'srchHit'; firstHit = mk; }
+          frag.appendChild(mk);
+          if(m.end < txt.length) frag.appendChild(document.createTextNode(txt.slice(m.end)));
+          node.parentNode.replaceChild(frag, node);
+          break;
+        }
+      }
+      if(firstHit){
+        setTimeout(()=> firstHit.scrollIntoView({behavior:'smooth', block:'center'}), 60);
+      }
+    }
+  }
 }
 
 function openNoteSheet(pg, num){
@@ -1008,6 +1042,32 @@ function normAr(s){
   return (s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[ی]/g,'ي').replace(/[ک]/g,'ك').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه');
 }
 
+function findMatchRange(raw, qNorm){
+  const normChars = [];
+  const origIdx = [];
+  for(let i = 0; i < raw.length; i++){
+    const ch = raw[i];
+    if(/[\u064B-\u065F\u0670\u0640]/.test(ch)) continue;
+    normChars.push(normAr(ch));
+    origIdx.push(i);
+  }
+  const joined = normChars.join('');
+  const pos = joined.indexOf(qNorm);
+  if(pos < 0) return null;
+  const start = origIdx[pos];
+  const lastIdx = pos + qNorm.length - 1;
+  let end = origIdx[lastIdx] + 1;
+  while(end < raw.length && /[\u064B-\u065F\u0670\u0640]/.test(raw[end])) end++;
+  return {start, end};
+}
+
+function buildSnippetHtml(raw, start, end){
+  const s = Math.max(0, start - 35);
+  const e = Math.min(raw.length, end + 75);
+  const esc = str => str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return (s > 0 ? '...' : '') + esc(raw.slice(s, start)) + '<mark class="hl">' + esc(raw.slice(start, end)) + '</mark>' + esc(raw.slice(end, e)) + (e < raw.length ? '...' : '');
+}
+
 async function runSearch(){
   const qRaw = $('inpSearch').value.trim();
   if(qRaw.length < 2) return toast('اكتب كلمتين أو حرفين على الأقل');
@@ -1023,12 +1083,10 @@ async function runSearch(){
     const data = await loadVol(v);
     for(let i=0; i<data.pg.length; i++){
       const pg = data.pg[i];
-      const text = pg.m.map(x => (x.h||x.t||'').replace(/<[^>]+>/g,'')).join(' ');
-      const nt = normAr(text);
-      if(nt.includes(q)){
-        const idx = nt.indexOf(q);
-        const sn = text.slice(Math.max(0, idx-35), idx+85);
-        res.push({vol:v, p:pg.p, idx:i, sn, tag:''});
+      const text = fmtTxt(pg.m.map(x => (x.h||x.t||'').replace(/<[^>]+>/g,' ')).join(' ').replace(/\s+/g,' '));
+      const m = findMatchRange(text, q);
+      if(m){
+        res.push({vol:v, p:pg.p, idx:i, snHtml: buildSnippetHtml(text, m.start, m.end), tag:''});
         if(res.length >= 120) break;
       }
       if(pg.n){
@@ -1036,11 +1094,10 @@ async function runSearch(){
         for(const arr of Object.values(pg.n)){
           for(const it of arr){
             if(marja && !(it.nk||[]).includes(marja)) continue;
-            const nn = normAr(it.t);
-            if(nn.includes(q)){
-              const idx = nn.indexOf(q);
-              const sn = it.t.slice(Math.max(0, idx-35), idx+85);
-              res.push({vol:v, p:pg.p, idx:i, sn, tag:`تعليقة: ${(it.n||[]).join('، ')}`});
+            const nt = fmtTxt(it.t || '');
+            const nm = findMatchRange(nt, q);
+            if(nm){
+              res.push({vol:v, p:pg.p, idx:i, snHtml: buildSnippetHtml(nt, nm.start, nm.end), tag:`تعليقة: ${(it.n||[]).join('، ')}`});
               hitNote = true;
               break;
             }
@@ -1054,10 +1111,10 @@ async function runSearch(){
   }
   $('searchStatus').textContent = `النتائج: ${res.length}${res.length>=120?'+':''}`;
   $('searchResults').innerHTML = res.length
-    ? res.map(r => `<div class="item" data-vol="${r.vol}" data-idx="${r.idx}"><div class="item-title">الجزء ${r.vol} · ص ${r.p}${r.tag?` <small style="color:var(--gold)">(${r.tag})</small>`:''}</div><div class="item-sub">...${r.sn}...</div></div>`).join('')
+    ? res.map(r => `<div class="item" data-vol="${r.vol}" data-idx="${r.idx}"><div class="item-title">الجزء ${r.vol} · ص ${r.p}${r.tag?` <small style="color:var(--gold)">(${r.tag})</small>`:''}</div><div class="item-sub">${r.snHtml}</div></div>`).join('')
     : '<p style="color:var(--mut)">لم يتم العثور على نتائج.</p>';
   $('searchResults').querySelectorAll('.item').forEach(el=>{
-    el.onclick = ()=> openReader(Number(el.dataset.vol), Number(el.dataset.idx));
+    el.onclick = ()=> openReader(Number(el.dataset.vol), Number(el.dataset.idx), false, qRaw);
   });
 }
 $('btnDoSearch').onclick = runSearch;
