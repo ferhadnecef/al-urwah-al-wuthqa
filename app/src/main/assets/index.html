@@ -380,6 +380,20 @@ html[data-theme="glass"] .gh-pill{
   background:var(--surface);border:1px solid var(--line);border-radius:999px;
   padding:8px 16px;font-size:13px;box-shadow:var(--shadow);
 }
+.selbar{
+  position:fixed;bottom:calc(68px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:65;
+  display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+}
+html[data-theme="glass"] .selbar{
+  background:rgba(26,26,30,.86);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);
+  border-color:rgba(255,255,255,.18);
+}
+.selbar button{
+  height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;
+  border:none;cursor:pointer;background:var(--soft);color:var(--ac);white-space:nowrap;
+}
+.selbar button.share{background:var(--ac);color:#fff}
 </style>
 </head>
 <body>
@@ -556,6 +570,11 @@ html[data-theme="glass"] .gh-pill{
   </div>
   <div class="sheet-body" id="sheetBody"></div>
 </section>
+
+<div class="selbar" id="selbar" hidden>
+  <button id="btnSelCopy">نسخ مع المصدر</button>
+  <button id="btnSelShare" class="share">مشاركة مع المصدر</button>
+</div>
 
 <div class="toast" id="toast" hidden></div>
 
@@ -755,7 +774,7 @@ function renderPage(){
         for(const item of arr){
           const keys = item.nk || [];
           if(!marja || keys.includes(marja)){
-            cards.push(`<div class="note-card"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(item.n||[]).join('، ')}</span></div><div>${fmtTxt(item.t)}</div></div>`);
+            cards.push(`<div class="note-card" data-marja="${(item.n||[]).join('، ')}"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(item.n||[]).join('، ')}</span></div><div>${fmtTxt(item.t)}</div></div>`);
           }
         }
       }
@@ -792,7 +811,7 @@ function openNoteSheet(pg, num){
   let html = '';
   for(const it of list){
     const hit = marja && (it.nk||[]).includes(marja);
-    html += `<div class="note-card" style="${hit?'border-color:var(--gold)':''}"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(it.n||[]).join('، ')}</span></div><div>${it.t}</div></div>`;
+    html += `<div class="note-card" data-marja="${(it.n||[]).join('، ')}" style="${hit?'border-color:var(--gold)':''}"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(it.n||[]).join('، ')}</span></div><div>${it.t}</div></div>`;
   }
   if(fNote){
     html += `<div class="note-card"><div class="note-head"><span class="note-num">[${num}]</span><span class="note-marja">توضيح</span></div><div>${fNote}</div></div>`;
@@ -1010,6 +1029,57 @@ $('chkInlineNotes').checked = get('inlineNotes', true);
 $('chkInlineNotes').onchange = e => {
   set('inlineNotes', e.target.checked);
   if(curView === 'reader') renderPage();
+};
+
+// Selection with source citation (masdar)
+let lastSelText = '', lastSelMarja = '';
+function buildCitation(){
+  const data = VOL_CACHE[curVol];
+  const pg = data && data.pg[curIdx];
+  const pNo = pg ? pg.p : '';
+  const src = lastSelMarja
+    ? `تعليقة: ${lastSelMarja} على العروة الوثقى (للسيد محمد كاظم الطباطبائي اليزدي)، ج ${curVol}، ص ${pNo}.`
+    : `العروة الوثقى، السيد محمد كاظم الطباطبائي اليزدي، ج ${curVol}، ص ${pNo}.`;
+  return `«${lastSelText}»\n\n— ${src}`;
+}
+function checkSelection(){
+  if(curView !== 'reader'){ $('selbar').hidden = true; return; }
+  const sel = window.getSelection();
+  const txt = sel ? sel.toString().trim() : '';
+  if(txt.length < 2){ $('selbar').hidden = true; return; }
+  const node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  if(!node || (!node.closest('#pageContent') && !node.closest('#sheetBody'))){
+    $('selbar').hidden = true; return;
+  }
+  const noteCard = node.closest('.note-card[data-marja]');
+  lastSelText = txt;
+  lastSelMarja = noteCard ? (noteCard.dataset.marja || '') : '';
+  $('selbar').hidden = false;
+}
+document.addEventListener('selectionchange', ()=> setTimeout(checkSelection, 40));
+
+$('btnSelCopy').onclick = ()=>{
+  if(!lastSelText) return;
+  const full = buildCitation();
+  if(window.UrwaBridge && UrwaBridge.copy){
+    UrwaBridge.copy(full);
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(full).catch(()=>{});
+  }
+  window.getSelection().removeAllRanges();
+  $('selbar').hidden = true;
+  toast(lastSelMarja ? 'تم نسخ التعليقة مع المصدر' : 'تم النسخ مع المصدر');
+};
+$('btnSelShare').onclick = ()=>{
+  if(!lastSelText) return;
+  const full = buildCitation();
+  if(window.UrwaBridge && UrwaBridge.share){
+    UrwaBridge.share(full);
+  } else if(navigator.share){
+    navigator.share({text: full}).catch(()=>{});
+  }
+  window.getSelection().removeAllRanges();
+  $('selbar').hidden = true;
 };
 
 // Back handler for Android
