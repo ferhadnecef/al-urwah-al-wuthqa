@@ -585,6 +585,8 @@ const $ = id => document.getElementById(id);
 const R = document.documentElement;
 const META = window.__URWA_META || {vols:[], maraji:[]};
 const VOL_CACHE = {};
+const VOL_ORDER = [];
+const fmtTxt = s => get('diac', true) ? (s||'') : (s||'').replace(/[\u064B-\u065F\u0670]/g,'');
 
 const get = (k, d) => { try{ const v = localStorage.getItem('urwa_'+k); return v===null?d:JSON.parse(v); }catch{return d;} };
 const set = (k, v) => { try{ localStorage.setItem('urwa_'+k, JSON.stringify(v)); }catch{} };
@@ -645,7 +647,15 @@ function toast(msg){
 function loadVol(vol){
   if(VOL_CACHE[vol]) return Promise.resolve(VOL_CACHE[vol]);
   return new Promise((resolve, reject)=>{
-    window.__URWA_LOAD = (v, data)=>{ VOL_CACHE[v] = data; resolve(data); };
+    window.__URWA_LOAD = (v, data)=>{
+      VOL_CACHE[v] = data;
+      if(!VOL_ORDER.includes(v)) VOL_ORDER.push(v);
+      while(VOL_ORDER.length > 2){
+        const old = VOL_ORDER.shift();
+        if(old !== curVol) delete VOL_CACHE[old];
+      }
+      resolve(data);
+    };
     const s = document.createElement('script');
     s.src = `data/vol${vol}.js`;
     s.onload = ()=> s.remove();
@@ -757,8 +767,6 @@ function renderPage(){
   updateStarIcon(curVol, pg.p);
 
   const box = $('pageContent');
-  const showDiac = get('diac', true);
-  const fmtTxt = s => showDiac ? s : s.replace(/[\u064B-\u065F\u0670]/g,'');
   let html = '';
   for(const blk of pg.m){
     if(blk.h) html += `<h2 class="bh">${fmtTxt(blk.h)}</h2>`;
@@ -811,10 +819,10 @@ function openNoteSheet(pg, num){
   let html = '';
   for(const it of list){
     const hit = marja && (it.nk||[]).includes(marja);
-    html += `<div class="note-card" data-marja="${(it.n||[]).join('، ')}" style="${hit?'border-color:var(--gold)':''}"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(it.n||[]).join('، ')}</span></div><div>${it.t}</div></div>`;
+    html += `<div class="note-card" data-marja="${(it.n||[]).join('، ')}" style="${hit?'border-color:var(--gold)':''}"><div class="note-head"><span class="note-num">(${num})</span><span class="note-marja">${(it.n||[]).join('، ')}</span></div><div>${fmtTxt(it.t)}</div></div>`;
   }
   if(fNote){
-    html += `<div class="note-card"><div class="note-head"><span class="note-num">[${num}]</span><span class="note-marja">توضيح</span></div><div>${fNote}</div></div>`;
+    html += `<div class="note-card"><div class="note-head"><span class="note-num">[${num}]</span><span class="note-marja">توضيح</span></div><div>${fmtTxt(fNote)}</div></div>`;
   }
   if(!html) html = '<p style="color:var(--mut)">لا توجد تعليقات لهذا الرقم.</p>';
   openSheet(`التعليقات على (${num})`, html);
@@ -840,8 +848,20 @@ $('backdrop').onclick = closeOverlays;
 $('btnBack').onclick = ()=> setView('home');
 $('btnResume').onclick = ()=>{
   const last = get('last', null);
-  if(last) openReader(last.vol, last.idx || 0);
+  if(last) openReader(last.vol, last.idx || 0).then(()=>{ if(last.y) setTimeout(()=> window.scrollTo(0, last.y), 60); });
 };
+let _scrTm;
+window.addEventListener('scroll', ()=>{
+  if(curView !== 'reader') return;
+  clearTimeout(_scrTm);
+  _scrTm = setTimeout(()=>{
+    const last = get('last', null);
+    if(last && last.vol === curVol && last.idx === curIdx){
+      last.y = Math.round(window.scrollY);
+      set('last', last);
+    }
+  }, 300);
+}, {passive:true});
 (()=>{
   const rc = $('resumeCard');
   let sx = 0, dx = 0, swiping = false;
@@ -965,11 +985,19 @@ $('btnHistory').onclick = renderHistorySheet;
 $('btnToc').onclick = ()=>{
   const data = VOL_CACHE[curVol];
   if(!data || !data.toc.length) return openSheet('الفهرس', '<p style="color:var(--mut)">لا يوجد فهرس لهذا الجزء.</p>');
-  const html = data.toc.map(t => `<div class="item" data-p="${t.p}"><div class="item-title">${t.t}</div><div class="item-sub">صفحة ${t.p}</div></div>`).join('');
-  openSheet(`فهرس الجزء ${curVol}`, html);
-  $('sheetBody').querySelectorAll('.item').forEach(el=>{
-    el.onclick = ()=>{ closeOverlays(); openReader(curVol, Number(el.dataset.p), true); };
-  });
+  const filterBox = `<div class="sbox" style="margin-bottom:10px"><input type="search" id="inpTocFilter" placeholder="تصفية الفهرس..."></div>`;
+  const renderToc = (q='') => {
+    const nq = normAr(q.trim());
+    const list = nq ? data.toc.filter(t => normAr(t.t).includes(nq)) : data.toc;
+    const html = list.map(t => `<div class="item" data-p="${t.p}"><div class="item-title">${t.t}</div><div class="item-sub">صفحة ${t.p}</div></div>`).join('');
+    $('tocList').innerHTML = html || '<p style="color:var(--mut)">لا توجد نتائج.</p>';
+    $('tocList').querySelectorAll('.item').forEach(el=>{
+      el.onclick = ()=>{ closeOverlays(); openReader(curVol, Number(el.dataset.p), true); };
+    });
+  };
+  openSheet(`فهرس الجزء ${curVol}`, filterBox + '<div id="tocList"></div>');
+  renderToc();
+  $('inpTocFilter').oninput = e => renderToc(e.target.value);
 };
 
 $('btnSearch').onclick = ()=> setView('search');
@@ -995,18 +1023,36 @@ async function runSearch(){
     for(let i=0; i<data.pg.length; i++){
       const pg = data.pg[i];
       const text = pg.m.map(x => (x.h||x.t||'').replace(/<[^>]+>/g,'')).join(' ');
-      if(normAr(text).includes(q)){
-        const idx = normAr(text).indexOf(q);
+      const nt = normAr(text);
+      if(nt.includes(q)){
+        const idx = nt.indexOf(q);
         const sn = text.slice(Math.max(0, idx-35), idx+85);
-        res.push({vol:v, p:pg.p, idx:i, sn});
+        res.push({vol:v, p:pg.p, idx:i, sn, tag:''});
         if(res.length >= 120) break;
       }
+      if(pg.n){
+        let hitNote = false;
+        for(const arr of Object.values(pg.n)){
+          for(const it of arr){
+            const nn = normAr(it.t);
+            if(nn.includes(q)){
+              const idx = nn.indexOf(q);
+              const sn = it.t.slice(Math.max(0, idx-35), idx+85);
+              res.push({vol:v, p:pg.p, idx:i, sn, tag:`تعليقة: ${(it.n||[]).join('، ')}`});
+              hitNote = true;
+              break;
+            }
+          }
+          if(hitNote || res.length >= 120) break;
+        }
+      }
+      if(res.length >= 120) break;
     }
     if(res.length >= 120) break;
   }
   $('searchStatus').textContent = `النتائج: ${res.length}${res.length>=120?'+':''}`;
   $('searchResults').innerHTML = res.length
-    ? res.map(r => `<div class="item" data-vol="${r.vol}" data-idx="${r.idx}"><div class="item-title">الجزء ${r.vol} · ص ${r.p}</div><div class="item-sub">...${r.sn}...</div></div>`).join('')
+    ? res.map(r => `<div class="item" data-vol="${r.vol}" data-idx="${r.idx}"><div class="item-title">الجزء ${r.vol} · ص ${r.p}${r.tag?` <small style="color:var(--gold)">(${r.tag})</small>`:''}</div><div class="item-sub">...${r.sn}...</div></div>`).join('')
     : '<p style="color:var(--mut)">لم يتم العثور على نتائج.</p>';
   $('searchResults').querySelectorAll('.item').forEach(el=>{
     el.onclick = ()=> openReader(Number(el.dataset.vol), Number(el.dataset.idx));
