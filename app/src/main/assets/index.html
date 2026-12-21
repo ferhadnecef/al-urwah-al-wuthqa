@@ -812,8 +812,10 @@ function renderPage(){
 
 function openNoteSheet(pg, num){
   const marja = get('marja', '');
-  const list = (pg.n && pg.n[num]) ? pg.n[num] : [];
-  const fNote = pg.f && pg.f[num];
+  const listAll = (pg.n && pg.n[num]) ? pg.n[num] : [];
+  const filtered = marja ? listAll.filter(it => (it.nk||[]).includes(marja)) : listAll;
+  const list = filtered.length ? filtered : listAll;
+  const fNote = (!marja || !filtered.length) ? (pg.f && pg.f[num]) : null;
   let html = '';
   for(const it of list){
     const hit = marja && (it.nk||[]).includes(marja);
@@ -1010,6 +1012,7 @@ async function runSearch(){
   const qRaw = $('inpSearch').value.trim();
   if(qRaw.length < 2) return toast('اكتب كلمتين أو حرفين على الأقل');
   const q = normAr(qRaw);
+  const marja = get('marja', '');
   const vols = searchScope === 'cur' ? [curVol] : Array.from({length:15}, (_,i)=>i+1);
   const res = [];
   $('searchStatus').hidden = false;
@@ -1032,6 +1035,7 @@ async function runSearch(){
         let hitNote = false;
         for(const arr of Object.values(pg.n)){
           for(const it of arr){
+            if(marja && !(it.nk||[]).includes(marja)) continue;
             const nn = normAr(it.t);
             if(nn.includes(q)){
               const idx = nn.indexOf(q);
