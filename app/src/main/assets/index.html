@@ -179,7 +179,7 @@ main{max-width:var(--measure,760px);margin:0 auto;padding:12px 14px 28px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .tile{
   background:var(--card);border:1px solid var(--line);border-radius:16px;
-  padding:14px 12px;cursor:pointer;text-align:right;
+  padding:11px 12px;cursor:pointer;text-align:right;
   display:flex;flex-direction:column;gap:6px;
   transition:transform .12s;
 }
@@ -409,7 +409,7 @@ html[data-theme="glass"] .selbar{
   </div>
   <div class="htitle">
     <h1 id="hdrTitle">العروة الوثقى</h1>
-    <small id="hdrSub">السيد محمد كاظم اليزدي · تعليقة ٤١ مرجعاً</small>
+    <small id="hdrSub">السيد اليزدي · ٤١ مرجعاً</small>
   </div>
   <div class="hgroup">
     <button class="hbtn" id="btnToc" hidden title="الفهرس" aria-label="الفهرس" style="border-radius:50%">
@@ -446,7 +446,6 @@ html[data-theme="glass"] .selbar{
       <select id="marjaSelect"></select>
     </div>
 
-    <div class="sec-title">أجزاء الكتاب (١٥ جزءاً)</div>
     <div class="grid" id="volGrid"></div>
   </section>
 
@@ -695,7 +694,6 @@ function renderHome(){
         <span class="tile-num">الجزء ${v.vol}</span>
         <span class="tile-pg">${v.pages} ص</span>
       </div>
-      <div class="tile-title">الجزء ${v.vol}</div>
       <div class="tile-sub">${v.sub}</div>
     </button>
   `).join('');
@@ -715,7 +713,7 @@ function setView(v){
   $('btnBookmarks').hidden = v !== 'home';
   if(v === 'home'){
     $('hdrTitle').textContent = 'العروة الوثقى';
-    $('hdrSub').textContent = 'السيد محمد كاظم اليزدي · تعليقة ٤١ مرجعاً';
+    $('hdrSub').textContent = 'السيد اليزدي · ٤١ مرجعاً';
     renderHome();
   } else if(v === 'search'){
     $('hdrTitle').textContent = 'البحث';
